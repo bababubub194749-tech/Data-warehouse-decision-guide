@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Reports Stopped Agreeing — A Data Warehouse Decision Guide</title>
+<meta name="description" content="Most data warehouse projects don't fail on the tech. They fail on four decisions made or skipped in the first two weeks. Here's what they are and how to get them right.">
+<style>
+  :root{
+    --primary:#16294f;
+    --primary-2:#1d3666;
+    --secondary:#2563a8;
+    --accent:#1fa46e;
+    --accent-dark:#178257;
+    --pop:#f2c811;
+    --bg:#ffffff;
+    --surface:#f5f7fb;
+    --line:#e3e8f0;
+    --text:#28313f;
+    --muted:#5d6675;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  a{color:var(--secondary);text-decoration:none;border-bottom:2px solid rgba(37,99,168,.3)}
+  a:hover{border-bottom-color:var(--secondary)}
+
+  /* full navy hero band */
+  header.hero{
+    background:linear-gradient(160deg,var(--primary),var(--primary-2));
+    color:#fff;padding:78px 0 70px;position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-80px;bottom:-80px;width:280px;height:280px;
+    background:radial-gradient(circle,rgba(31,164,110,.35),transparent 70%);
+  }
+  .hero .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pop);margin-bottom:18px}
+  .hero h1{font-size:clamp(31px,5.2vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.015em;max-width:15ch}
+  .hero p{margin-top:22px;font-size:20px;color:#cdd7e8;max-width:58ch;position:relative;z-index:1}
+
+  main{padding:60px 0}
+  section{margin-bottom:58px}
+  h2{font-size:clamp(23px,3.3vw,31px);color:var(--primary);font-weight:800;line-height:1.2;margin-bottom:18px;letter-spacing:-.01em}
+  p{margin-bottom:16px}
+  p strong{color:var(--primary)}
+
+  /* numbered decisions */
+  .decision{display:flex;gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+  .decision:first-of-type{border-top:none}
+  .num{
+    flex:0 0 auto;font-size:34px;font-weight:800;color:var(--accent);
+    line-height:1;width:46px;font-variant-numeric:tabular-nums;
+  }
+  .decision h3{font-size:19px;color:var(--primary);margin-bottom:5px}
+  .decision p{margin:0;color:var(--muted);font-size:16.5px}
+  .decision p strong{color:var(--text)}
+
+  /* highlighted recommendation line */
+  .recommend{
+    background:var(--surface);border-left:5px solid var(--accent);
+    border-radius:8px;padding:20px 22px;margin:26px 0 0;color:var(--text);font-size:17px;
+  }
+
+  /* etl vs elt two columns */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .col{border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+  .col.elt{border-top:4px solid var(--accent)}
+  .col.etl{border-top:4px solid var(--secondary)}
+  .col h3{font-size:18px;color:var(--primary);margin-bottom:8px}
+  .col p{font-size:16px;color:var(--muted);margin:0}
+
+  details{border-top:1px solid var(--line);padding:18px 0}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;font-weight:700;color:var(--primary);font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--accent);font-size:24px;font-weight:700}
+  details[open] summary::after{content:"\2013"}
+  details p{margin:14px 0 0;color:var(--muted)}
+
+  .cta{background:var(--primary);color:#fff;border-radius:14px;padding:38px 34px}
+  .cta h2{color:#fff}
+  .cta p{color:#cdd7e8;max-width:60ch;margin:0}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 48px}
+  footer p{color:var(--muted);font-size:14.5px;max-width:72ch;margin:0}
+
+  @media (max-width:600px){
+    body{font-size:17px}
+    header.hero{padding:54px 0 48px}
+    main{padding:44px 0}
+    .compare{grid-template-columns:1fr}
+    .cta{padding:28px 22px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">Data warehousing &middot; a field guide</span>
+    <h1>Your reports stopped agreeing. Now what?</h1>
+    <p>Most data warehouse projects don't fail on the tech. They fail on four decisions made — or skipped — in the first two weeks. Here's what those decisions are.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The moment you actually need a warehouse</h2>
+    <p>There's a specific day this gets real. Two people pull "revenue last month" from two reports and get two different numbers. Both are correct. They're just counting differently — one includes refunds, the other doesn't, and nobody wrote that rule down.</p>
+    <p>That's the signal. Not data volume, not the fancy tool — disagreement. A warehouse exists to settle those arguments: one place where <strong>revenue</strong> means one thing, defined once, and every report reads from it. Get that and the dashboards mostly look after themselves. Skip it and you'll spend Mondays reconciling spreadsheets for as long as the company exists.</p>
+  </section>
+
+  <section>
+    <h2>The four decisions that set the ceiling</h2>
+    <p>Almost everything that goes wrong later traces back to four early calls.</p>
+
+    <div class="decision">
+      <div class="num">1</div>
+      <div>
+        <h3>Grain</h3>
+        <p><strong>What does one row in your fact table mean</strong> — one order, one order line, one shipment? Pick wrong and every measure downstream fights you. This is the one people rush, then regret.</p>
+      </div>
+    </div>
+    <div class="decision">
+      <div class="num">2</div>
+      <div>
+        <h3>Conformed dimensions</h3>
+        <p>If "customer" means one thing in sales and another in support, you can't join them — and you'll never get a clean cross-team view. Agreeing on shared dimensions early is dull work that saves months.</p>
+      </div>
+    </div>
+    <div class="decision">
+      <div class="num">3</div>
+      <div>
+        <h3>History</h3>
+        <p>Do you overwrite a customer's old address, or keep both? Slowly changing dimensions sound academic — until finance asks for last year's numbers using last year's structure, and you've already overwritten it.</p>
+      </div>
+    </div>
+    <div class="decision">
+      <div class="num">4</div>
+      <div>
+        <h3>Load pattern</h3>
+        <p>Batch or near-real-time, full reload or incremental. This depends on volume and how fresh the data has to be, and it's the easiest of the four to change later. So don't over-engineer it on day one.</p>
+      </div>
+    </div>
+
+    <p class="recommend">The first three of those are the ones you live with for years — which is why teams that bring in <a href="https://cobit-solutions.com/en/services/data-warehouse-development-services/">data warehouse consulting services</a> early usually spend less overall, not more. The schema you draw in week two is the schema you're still maintaining in year three.</p>
+  </section>
+
+  <section>
+    <h2>ETL or ELT — the short, honest version</h2>
+    <p>You'll hear both terms thrown around. The only real difference is <em>where</em> the transformation happens.</p>
+    <div class="compare">
+      <div class="col etl">
+        <h3>ETL — transform first</h3>
+        <p>Clean and reshape the data before it lands in the warehouse. The older pattern. Still a good fit when storage is pricey or the source is messy enough that you want it tidied before loading.</p>
+      </div>
+      <div class="col elt">
+        <h3>ELT — load first</h3>
+        <p>Drop the raw data in, then transform inside the warehouse. Suits cloud platforms where compute is cheap and you'd rather keep the raw around to re-transform later.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px">For most teams on a modern cloud warehouse, ELT wins on flexibility. But "raw first" only helps if someone actually governs the raw layer — otherwise it's a swamp with a nicer name.</p>
+  </section>
+
+  <section>
+    <h2>Questions people actually ask</h2>
+    <details>
+      <summary>Can't a spreadsheet do this?</summary>
+      <p>For a while, yes. The break point is usually when more than one person edits the source of truth, or when "last quarter" needs to mean something stable. A spreadsheet has no grain and no history — that's the wall you hit.</p>
+    </details>
+    <details>
+      <summary>How big does our data need to be?</summary>
+      <p>Size matters less than people think. A 50&nbsp;MB dataset feeding ten teams needs a warehouse more than a 2&nbsp;TB dataset feeding one analyst. The driver is shared definitions, not row count.</p>
+    </details>
+    <details>
+      <summary>Build it ourselves, or get help?</summary>
+      <p>If you've shipped a star schema before and have time to maintain it, build. If it's your first one and it's load-bearing for the business, the cheap mistakes get expensive fast — and that's the case for outside help.</p>
+    </details>
+  </section>
+
+  <section class="cta">
+    <h2>Start with one sentence, not a platform</h2>
+    <p>Before you choose a database, write down what one row of your most important table means. If three people give three answers, you've found your first task — and it has nothing to do with which tool you buy.</p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>An independent field guide on data warehouse design and the decisions that shape it. Not affiliated with any vendor named here; links point to references we thought were worth a read. Written for the people who'll have to maintain the thing.</p>
+</footer>
+
+</body>
+</html>
